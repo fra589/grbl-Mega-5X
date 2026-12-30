@@ -189,12 +189,19 @@ float convert_delta_vector_to_unit_vector(float *vector)
     if (vector[idx] != 0.0) {
       if (is_clone[idx] == false) { // Avoid count axis multiple time in case of axis cloning
         magnitude += vector[idx]*vector[idx];
+      } else {
+        if (vector[clone_of_axis[idx]] == 0.0) {
+          // Isolated axis move (independant homing)
+          magnitude += vector[idx]*vector[idx];
+        }
       }
     }
   }
   magnitude = sqrt(magnitude);
-  float inv_magnitude = 1.0/magnitude;
-  for (idx=0; idx<N_AXIS; idx++) { vector[idx] *= inv_magnitude; }
+  if (magnitude != 0.0) {
+    float inv_magnitude = 1.0/magnitude;
+    for (idx=0; idx<N_AXIS; idx++) { vector[idx] *= inv_magnitude; }
+  }
   return(magnitude);
 }
 
