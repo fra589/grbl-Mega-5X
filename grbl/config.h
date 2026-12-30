@@ -238,32 +238,49 @@
 // on separate pin, but homed in one cycle. Also, it should be noted that the function of hard limits
 // will not be affected by pin sharing.
 // NOTE: Defaults are set for a traditional 3-axis CNC machine. Z-axis first to clear, followed by X & Y.
+
+// Masques automatiques pour les axes clonés sur X (AXIS_1) ou Y (AXIS_2)
+#define CLONE_X_MASK ( \
+  ((N_AXIS > 3 && AXIS_4_NAME == AXIS_1_NAME) ? (1<<AXIS_4) : 0) | \
+  ((N_AXIS > 4 && AXIS_5_NAME == AXIS_1_NAME) ? (1<<AXIS_5) : 0) | \
+  ((N_AXIS > 5 && AXIS_6_NAME == AXIS_1_NAME) ? (1<<AXIS_6) : 0) )
+
+#define CLONE_Y_MASK ( \
+  ((N_AXIS > 3 && AXIS_4_NAME == AXIS_2_NAME) ? (1<<AXIS_4) : 0) | \
+  ((N_AXIS > 4 && AXIS_5_NAME == AXIS_2_NAME) ? (1<<AXIS_5) : 0) | \
+  ((N_AXIS > 5 && AXIS_6_NAME == AXIS_2_NAME) ? (1<<AXIS_6) : 0) )
+
+#define CLONE_Z_MASK ( \
+  ((N_AXIS > 3 && AXIS_4_NAME == AXIS_3_NAME) ? (1<<AXIS_4) : 0) | \
+  ((N_AXIS > 4 && AXIS_5_NAME == AXIS_3_NAME) ? (1<<AXIS_5) : 0) | \
+  ((N_AXIS > 5 && AXIS_6_NAME == AXIS_3_NAME) ? (1<<AXIS_6) : 0) )
+
 #if N_AXIS == 4 // 4 axis : homing
-  #define HOMING_CYCLE_0 (1<<AXIS_3) // Home Z axis first to clear workspace.
-  #define HOMING_CYCLE_1 ((1<<AXIS_1)|(1<<AXIS_2))     // OPTIONAL: uncomment to move X,Y at the same time.
-  //#define HOMING_CYCLE_1 (1<<AXIS_1) // Home X axis  // OPTIONAL: uncomment to move only X at a time.
-  //#define HOMING_CYCLE_2 (1<<AXIS_2) // Home Y axis  // OPTIONAL: uncomment to move only Y at a time.
-  //#define HOMING_CYCLE_3 (1<<AXIS_4) // Home 4th axis (A)
+  #define HOMING_CYCLE_0 ((1<<AXIS_3) | CLONE_Z_MASK)                              // Home Z axis first to clear workspace.
+  #define HOMING_CYCLE_1 ((1<<AXIS_1) | CLONE_X_MASK | (1<<AXIS_2) | CLONE_Y_MASK) // OPTIONAL: uncomment to move X,Y at the same time.
+  //#define HOMING_CYCLE_1 ((1<<AXIS_1) | CLONE_X_MASK)                            // OPTIONAL: uncomment to move only X at a time.
+  //#define HOMING_CYCLE_2 ((1<<AXIS_2) | CLONE_Y_MASK)                            // OPTIONAL: uncomment to move only Y at a time.
+  //#define HOMING_CYCLE_3 (1<<AXIS_4)                                             // Home 4th axis (A)
 #elif N_AXIS == 5 // 5 axis : homing
-  #define HOMING_CYCLE_0 (1<<AXIS_3) // Home Z axis first to clear workspace.
-  #define HOMING_CYCLE_1 ((1<<AXIS_1)|(1<<AXIS_2))     // OPTIONAL: uncomment to move X,Y at the same time.
-  //#define HOMING_CYCLE_1 (1<<AXIS_1) // Home X axis  // OPTIONAL: uncomment to move only X at a time.
-  //#define HOMING_CYCLE_2 (1<<AXIS_2) // Home Y axis  // OPTIONAL: uncomment to move only Y at a time.
-  //#define HOMING_CYCLE_3 (1<<AXIS_4) // Home 4th axis (A)
-  //#define HOMING_CYCLE_4 (1<<AXIS_5) // Home 5th axis (B)
+  #define HOMING_CYCLE_0 ((1<<AXIS_3) | CLONE_Z_MASK)                              // Home Z axis first to clear workspace.
+  #define HOMING_CYCLE_1 ((1<<AXIS_1) | CLONE_X_MASK | (1<<AXIS_2) | CLONE_Y_MASK) // OPTIONAL: uncomment to move X,Y at the same time.
+  //#define HOMING_CYCLE_1 ((1<<AXIS_1) | CLONE_X_MASK)                            // OPTIONAL: uncomment to move only X at a time.
+  //#define HOMING_CYCLE_2 ((1<<AXIS_2) | CLONE_Y_MASK)                            // OPTIONAL: uncomment to move only Y at a time.
+  //#define HOMING_CYCLE_3 (1<<AXIS_4)                                             // Home 4th axis (A)
+  //#define HOMING_CYCLE_4 (1<<AXIS_5)                                             // Home 5th axis (B)
 #elif N_AXIS == 6 // 6 axis : homing
-  #define HOMING_CYCLE_0 (1<<AXIS_3) // Home Z axis first to clear workspace.
-  #define HOMING_CYCLE_1 ((1<<AXIS_1)|(1<<AXIS_2))     // OPTIONAL: uncomment to move X,Y at the same time.
-  //#define HOMING_CYCLE_1 (1<<AXIS_1) // Home X axis  // OPTIONAL: uncomment to move only X at a time.
-  //#define HOMING_CYCLE_2 (1<<AXIS_2) // Home Y axis  // OPTIONAL: uncomment to move only Y at a time.
-  //#define HOMING_CYCLE_3 (1<<AXIS_4) // Home 4th axis (A)
-  //#define HOMING_CYCLE_4 (1<<AXIS_5) // Home 5th axis (B)
-  //#define HOMING_CYCLE_5 (1<<AXIS_6) // Home 6th axis (C)
+  #define HOMING_CYCLE_0 ((1<<AXIS_3) | CLONE_Z_MASK)                              // Home Z axis first to clear workspace.
+  #define HOMING_CYCLE_1 ((1<<AXIS_1) | CLONE_X_MASK | (1<<AXIS_2) | CLONE_Y_MASK) // OPTIONAL: uncomment to move X,Y at the same time.
+  //#define HOMING_CYCLE_1 ((1<<AXIS_1) | CLONE_X_MASK)                            // OPTIONAL: uncomment to move only X at a time.
+  //#define HOMING_CYCLE_2 ((1<<AXIS_2) | CLONE_Y_MASK)                            // OPTIONAL: uncomment to move only Y at a time.
+  //#define HOMING_CYCLE_3 (1<<AXIS_4)                                             // Home 4th axis (A)
+  //#define HOMING_CYCLE_4 (1<<AXIS_5)                                             // Home 5th axis (B)
+  //#define HOMING_CYCLE_5 (1<<AXIS_6)                                             // Home 6th axis (C)
 #else // Classic 3 axis
-  #define HOMING_CYCLE_0 (1<<AXIS_3) // Home Z axis first to clear workspace.
-  #define HOMING_CYCLE_1 ((1<<AXIS_1)|(1<<AXIS_2))     // OPTIONAL: uncomment to move X,Y at the same time.
-  //#define HOMING_CYCLE_1 (1<<AXIS_1) // Home X axis  // OPTIONAL: uncomment to move only X at a time.
-  //#define HOMING_CYCLE_2 (1<<AXIS_2) // Home Y axis  // OPTIONAL: uncomment to move only Y at a time.
+  #define HOMING_CYCLE_0 ((1<<AXIS_3) | CLONE_Z_MASK) // Home Z axis first to clear workspace.
+  #define HOMING_CYCLE_1 ((1<<AXIS_1) | CLONE_X_MASK | (1<<AXIS_2) | CLONE_Y_MASK) // OPTIONAL: uncomment to move X,Y at the same time.
+  //#define HOMING_CYCLE_1 ((1<<AXIS_1) | CLONE_X_MASK)                            // OPTIONAL: uncomment to move only X at a time.
+  //#define HOMING_CYCLE_2 ((1<<AXIS_2) | CLONE_Y_MASK)                            // OPTIONAL: uncomment to move only Y at a time.
 #endif
 
 // NOTE: The following are two examples to setup homing for 2-axis machines.

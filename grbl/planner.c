@@ -435,7 +435,9 @@ uint8_t plan_buffer_line(float *target, plan_line_data_t *pl_data)
     float junction_unit_vec[N_AXIS];
     float junction_cos_theta = 0.0;
     for (idx=0; idx<N_AXIS; idx++) {
-      junction_cos_theta -= pl.previous_unit_vec[idx]*unit_vec[idx];
+      if (!is_clone[idx]) {
+        junction_cos_theta -= pl.previous_unit_vec[idx]*unit_vec[idx];
+      }
       junction_unit_vec[idx] = unit_vec[idx]-pl.previous_unit_vec[idx];
     }
 

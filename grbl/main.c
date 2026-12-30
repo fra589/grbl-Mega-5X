@@ -45,7 +45,8 @@ uint8_t axis_D_mask = 0; // Global mask for axis U bits
 uint8_t axis_E_mask = 0; // Global mask for axis V bits
 uint8_t axis_H_mask = 0; // Global mask for axis W bits
 unsigned char axis_name[N_AXIS]; // Global table of axis names
-bool is_clone[N_AXIS];  // Global table if axes are cloned
+bool is_clone[N_AXIS];        // Global table if axes are cloned
+int8_t clone_of_axis[N_AXIS]; // Global table if axes are cloned
 
 #ifdef DEBUG
   volatile uint8_t sys_rt_exec_debug;
@@ -56,6 +57,11 @@ bool is_clone[N_AXIS];  // Global table if axes are cloned
 
 int main(void)
 {
+  // Valeurs initiales de is_clone[] avant initialisation des axes:
+  for (int i = 0; i < N_AXIS; i++) {
+    is_clone[i] = false;
+    clone_of_axis[i] = -1; // Par défaut, chaque n'est le clone d'aucun autre
+  }
   // Initialize system upon power-up.
   serial_init();   // Setup serial baud rate and interrupts
   settings_init(); // Load Grbl settings from EEPROM
@@ -440,6 +446,7 @@ int main(void)
     for (int j=i+1; j<N_AXIS; j++) {
       if (axis_name[i] == axis_name[j]) {
         is_clone[j] = true;
+        clone_of_axis[j] = i;
       }
     }
   }
