@@ -80,9 +80,15 @@
 // #define SETTING_INDEX_G92    N_COORDINATE_SYSTEM+2  // Coordinate offset (G92.2,G92.3 not supported)
 
 // Define Grbl axis settings numbering scheme. Starts at START_VAL, every INCREMENT, over N_SETTINGS.
-#define AXIS_N_SETTINGS          5
+#define BASE_AXIS_N_SETTINGS 4
+#ifdef ENABLE_BACKLASH_COMPENSATION
+  #define BACKLASH_SETTING 1
+#else
+  #define BACKLASH_SETTING 0
+#endif
+#define AXIS_N_SETTINGS (BASE_AXIS_N_SETTINGS + BACKLASH_SETTING)
 #define AXIS_SETTINGS_START_VAL  100 // NOTE: Reserving settings values >= 100 for axis settings. Up to 255.
-#define AXIS_SETTINGS_INCREMENT  10  // Must be greater than the number of axis settings
+#define AXIS_SETTINGS_INCREMENT  10  // Must be greater than AXIS_N_SETTINGS (the number of axis settings)
 
 // Global persistent settings (Stored from byte EEPROM_ADDR_GLOBAL onwards)
 typedef struct {
@@ -91,7 +97,9 @@ typedef struct {
   float max_rate[N_AXIS];
   float acceleration[N_AXIS];
   float max_travel[N_AXIS];
-  float backlash[N_AXIS];
+  #ifdef ENABLE_BACKLASH_COMPENSATION
+    float backlash[N_AXIS];
+  #endif
 
   // Remaining Grbl settings
   uint8_t pulse_microseconds;

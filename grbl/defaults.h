@@ -61,9 +61,11 @@
     #define DEFAULT_AXIS1_MAX_TRAVEL 400.0 // mm
     #define DEFAULT_AXIS2_MAX_TRAVEL 200.0 // mm
     #define DEFAULT_AXIS3_MAX_TRAVEL 200.0 // mm
-    #define DEFAULT_AXIS1_BACKLASH 0.0 // backlash mm
-    #define DEFAULT_AXIS2_BACKLASH 0.0 // backlash mm
-    #define DEFAULT_AXIS3_BACKLASH 0.0 // backlash mm
+    #ifdef ENABLE_BACKLASH_COMPENSATION
+      #define DEFAULT_AXIS1_BACKLASH 0.0 // backlash mm
+      #define DEFAULT_AXIS2_BACKLASH 0.0 // backlash mm
+      #define DEFAULT_AXIS3_BACKLASH 0.0 // backlash mm
+    #endif
     #if N_AXIS > 3
       #if AXIS_4_NAME != AXIS_1_NAME && AXIS_4_NAME != AXIS_2_NAME && AXIS_4_NAME != AXIS_3_NAME
         #define DEFAULT_AXIS4_STEPS_PER_UNIT 8.888889 // Direct drive : (200 pas par tours * 1/16 microsteps)/360°
@@ -86,7 +88,9 @@
         #define DEFAULT_AXIS4_ACCELERATION DEFAULT_AXIS3_ACCELERATION
         #define DEFAULT_AXIS4_MAX_TRAVEL DEFAULT_AXIS3_MAX_TRAVEL
       #endif
-      #define DEFAULT_AXIS4_BACKLASH 0.0 // backlash mm
+      #ifdef ENABLE_BACKLASH_COMPENSATION
+        #define DEFAULT_AXIS4_BACKLASH 0.0 // backlash mm
+      #endif
     #endif
     #if N_AXIS > 4
       #if AXIS_5_NAME != AXIS_1_NAME && AXIS_5_NAME != AXIS_2_NAME && AXIS_5_NAME != AXIS_3_NAME && \
@@ -116,7 +120,9 @@
         #define DEFAULT_AXIS5_ACCELERATION DEFAULT_AXIS4_ACCELERATION
         #define DEFAULT_AXIS5_MAX_TRAVEL DEFAULT_AXIS4_MAX_TRAVEL
       #endif
-      #define DEFAULT_AXIS5_BACKLASH 0.0 // backlash mm
+      #ifdef ENABLE_BACKLASH_COMPENSATION
+        #define DEFAULT_AXIS5_BACKLASH 0.0 // backlash mm
+      #endif
     #endif
     #if N_AXIS > 5
       #if AXIS_6_NAME != AXIS_1_NAME && AXIS_6_NAME != AXIS_2_NAME && \
@@ -151,7 +157,9 @@
         #define DEFAULT_AXIS6_ACCELERATION DEFAULT_AXIS5_ACCELERATION
         #define DEFAULT_AXIS6_MAX_TRAVEL DEFAULT_AXIS5_MAX_TRAVEL
       #endif
-      #define DEFAULT_AXIS6_BACKLASH 0.0 // backlash mm
+      #ifdef ENABLE_BACKLASH_COMPENSATION
+        #define DEFAULT_AXIS6_BACKLASH 0.0 // backlash mm
+      #endif
     #endif
     #define DEFAULT_SPINDLE_RPM_MAX 12000 // rpm
     #define DEFAULT_SPINDLE_RPM_MIN 550.0 // rpm
