@@ -805,12 +805,13 @@ void report_realtime_status()
         printPgmString(PSTR("|Qw:"));
         printFloat(sys.output_volts, N_DECIMAL_SETTINGVALUE);
       }
-      /* pour debug calculs PWM
-      * serial_write(',');
-      * print_uint16_base10(output_compute_pwm_value(sys.output_volts));
-      * serial_write(',');
-      * printFloat(o_pwm_gradient(), N_DECIMAL_SETTINGVALUE);
-      */
+      #ifdef DEBUG
+        // pour debug calculs PWM
+        serial_write(',');
+        print_uint16_base10(output_compute_pwm_value(sys.output_volts));
+        serial_write(',');
+        printFloat(o_pwm_gradient(), N_DECIMAL_SETTINGVALUE);
+      #endif
     }
   #endif
 

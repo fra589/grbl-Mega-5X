@@ -547,5 +547,5 @@ int main(void)
     protocol_main_loop();
 
   }
-  return 0;   /* Never reached */
+  return 0; // Never reached
 }

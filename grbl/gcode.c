@@ -579,7 +579,7 @@ uint8_t gc_execute_line(char *line)
 
   // [11. Set active plane ]:
   switch (gc_block.modal.plane_select) {
-    case PLANE_SELECT_XY: /* axis_0 = X axis, axis_1 = Y axis, axis_linear = Z axis */
+    case PLANE_SELECT_XY: // axis_0 = X axis, axis_1 = Y axis, axis_linear = Z axis
       if (AXIS_1_NAME == 'X') { axis_0_mask |= (1<<AXIS_1); axis_0 = AXIS_1; }
       if (AXIS_2_NAME == 'X') { axis_0_mask |= (1<<AXIS_2); axis_0 = AXIS_2; }
       if (AXIS_3_NAME == 'X') { axis_0_mask |= (1<<AXIS_3); axis_0 = AXIS_3; }
@@ -647,7 +647,7 @@ uint8_t gc_execute_line(char *line)
       #endif
       break;
 
-    case PLANE_SELECT_ZX: /* axis_0 = Z axis, axis_1 = X axis, axis_linear = Y axis */
+    case PLANE_SELECT_ZX: // axis_0 = Z axis, axis_1 = X axis, axis_linear = Y axis
       if (AXIS_1_NAME == 'Z') { axis_0_mask |= (1<<AXIS_1); axis_0 = AXIS_1; }
       if (AXIS_2_NAME == 'Z') { axis_0_mask |= (1<<AXIS_2); axis_0 = AXIS_2; }
       if (AXIS_3_NAME == 'Z') { axis_0_mask |= (1<<AXIS_3); axis_0 = AXIS_3; }
@@ -715,7 +715,7 @@ uint8_t gc_execute_line(char *line)
       #endif
       break;
 
-    default: /* case PLANE_SELECT_YZ: axis_0 = Y axis, axis_1 = Z axis, axis_linear = X axis */
+    default: // case PLANE_SELECT_YZ: axis_0 = Y axis, axis_1 = Z axis, axis_linear = X axis
       if (AXIS_1_NAME == 'Y') { axis_0_mask |= (1<<AXIS_1); axis_0 = AXIS_1; }
       if (AXIS_2_NAME == 'Y') { axis_0_mask |= (1<<AXIS_2); axis_0 = AXIS_2; }
       if (AXIS_3_NAME == 'Y') { axis_0_mask |= (1<<AXIS_3); axis_0 = AXIS_3; }
@@ -1095,8 +1095,6 @@ uint8_t gc_execute_line(char *line)
                 gc_block.values.r = -gc_block.values.r; // Finished with r. Set to positive for mc_arc
             }
             // Complete the operation by calculating the actual center of the arc
-            /*gc_block.values.ijk[axis_0] = 0.5*(x-(y*h_x2_div_d));
-            gc_block.values.ijk[axis_1] = 0.5*(y+(x*h_x2_div_d));*/
             switch (gc_block.modal.plane_select) {
               case PLANE_SELECT_XY:
                 if (AXIS_1_NAME == 'X') { gc_block.values.ijk[AXIS_1] = 0.5*(x-(y*h_x2_div_d)); }

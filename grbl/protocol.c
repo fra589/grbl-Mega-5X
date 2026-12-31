@@ -171,8 +171,8 @@ void protocol_main_loop()
     // completed. In either case, auto-cycle start, if enabled, any queued moves.
     protocol_auto_cycle_start();
 
-    protocol_execute_realtime();  // Runtime command check point.
-    if (sys.abort) { return; } // Bail to main() program loop to reset system.
+    protocol_execute_realtime(); // Runtime command check point.
+    if (sys.abort) { return; }   // Bail to main() program loop to reset system.
 
     #ifdef SLEEP_ENABLE
       // Check for sleep conditions and execute auto-park, if timeout duration elapses.
@@ -180,7 +180,7 @@ void protocol_main_loop()
     #endif
   }
 
-  return; /* Never reached */
+  return; // Never reached
 }
 
 
