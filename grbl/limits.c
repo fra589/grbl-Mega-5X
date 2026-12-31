@@ -417,6 +417,9 @@ void limits_go_home(uint8_t cycle_mask)
 
     }
   }
+  #ifdef ENABLE_BACKLASH_COMPENSATION
+    mc_backlash_reset();
+  #endif
   sys.step_control = STEP_CONTROL_NORMAL_OP; // Return step control to normal operation.
 }
 

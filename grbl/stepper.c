@@ -63,6 +63,9 @@ typedef struct {
   uint32_t step_event_count;
   uint8_t direction_bits[N_AXIS];
   uint8_t is_pwm_rate_adjusted; // Tracks motions that require constant laser power/rate
+  #ifdef ENABLE_BACKLASH_COMPENSATION
+    uint8_t is_backlash;
+  #endif
 } st_block_t;
 
 static st_block_t st_block_buffer[SEGMENT_BUFFER_SIZE-1];
@@ -512,8 +515,14 @@ ISR(TIMER1_COMPA_vect)
   if (st.counter_x > st.exec_block->step_event_count) {
     st.step_outbits[AXIS_1] |= (1<<STEP_BIT(AXIS_1));
     st.counter_x -= st.exec_block->step_event_count;
-    if (st.exec_block->direction_bits[AXIS_1] & (1<<DIRECTION_BIT(AXIS_1))) { sys_position[AXIS_1]--; }
-    else { sys_position[AXIS_1]++; }
+    #ifdef ENABLE_BACKLASH_COMPENSATION
+      if (!st.exec_block->is_backlash) {
+    #endif
+        if (st.exec_block->direction_bits[AXIS_1] & (1<<DIRECTION_BIT(AXIS_1))) { sys_position[AXIS_1]--; }
+        else { sys_position[AXIS_1]++; }
+    #ifdef ENABLE_BACKLASH_COMPENSATION
+      }
+    #endif
   }
 
   #ifdef ADAPTIVE_MULTI_AXIS_STEP_SMOOTHING
@@ -524,8 +533,14 @@ ISR(TIMER1_COMPA_vect)
   if (st.counter_y > st.exec_block->step_event_count) {
     st.step_outbits[AXIS_2] |= (1<<STEP_BIT(AXIS_2));
     st.counter_y -= st.exec_block->step_event_count;
-    if (st.exec_block->direction_bits[AXIS_2] & (1<<DIRECTION_BIT(AXIS_2))) { sys_position[AXIS_2]--; }
-    else { sys_position[AXIS_2]++; }
+    #ifdef ENABLE_BACKLASH_COMPENSATION
+      if (!st.exec_block->is_backlash) {
+    #endif
+        if (st.exec_block->direction_bits[AXIS_2] & (1<<DIRECTION_BIT(AXIS_2))) { sys_position[AXIS_2]--; }
+        else { sys_position[AXIS_2]++; }
+    #ifdef ENABLE_BACKLASH_COMPENSATION
+      }
+    #endif
   }
   #ifdef ADAPTIVE_MULTI_AXIS_STEP_SMOOTHING
     st.counter_z += st.steps[AXIS_3];
@@ -535,8 +550,14 @@ ISR(TIMER1_COMPA_vect)
   if (st.counter_z > st.exec_block->step_event_count) {
     st.step_outbits[AXIS_3] |= (1<<STEP_BIT(AXIS_3));
     st.counter_z -= st.exec_block->step_event_count;
-    if (st.exec_block->direction_bits[AXIS_3] & (1<<DIRECTION_BIT(AXIS_3))) { sys_position[AXIS_3]--; }
-    else { sys_position[AXIS_3]++; }
+    #ifdef ENABLE_BACKLASH_COMPENSATION
+      if (!st.exec_block->is_backlash) {
+    #endif
+        if (st.exec_block->direction_bits[AXIS_3] & (1<<DIRECTION_BIT(AXIS_3))) { sys_position[AXIS_3]--; }
+        else { sys_position[AXIS_3]++; }
+    #ifdef ENABLE_BACKLASH_COMPENSATION
+      }
+    #endif
   }
   #if N_AXIS > 3
     #ifdef ADAPTIVE_MULTI_AXIS_STEP_SMOOTHING
@@ -547,8 +568,14 @@ ISR(TIMER1_COMPA_vect)
     if (st.counter_4 > st.exec_block->step_event_count) {
       st.step_outbits[AXIS_4] |= (1<<STEP_BIT(AXIS_4));
       st.counter_4 -= st.exec_block->step_event_count;
-      if (st.exec_block->direction_bits[AXIS_4] & (1<<DIRECTION_BIT(AXIS_4))) { sys_position[AXIS_4]--; }
-      else { sys_position[AXIS_4]++; }
+      #ifdef ENABLE_BACKLASH_COMPENSATION
+        if (!st.exec_block->is_backlash) {
+      #endif
+          if (st.exec_block->direction_bits[AXIS_4] & (1<<DIRECTION_BIT(AXIS_4))) { sys_position[AXIS_4]--; }
+          else { sys_position[AXIS_4]++; }
+      #ifdef ENABLE_BACKLASH_COMPENSATION
+        }
+      #endif
     }
   #endif // N_AXIS > 3
   #if N_AXIS > 4
@@ -560,8 +587,14 @@ ISR(TIMER1_COMPA_vect)
     if (st.counter_5 > st.exec_block->step_event_count) {
       st.step_outbits[AXIS_5] |= (1<<STEP_BIT(AXIS_5));
       st.counter_5 -= st.exec_block->step_event_count;
-      if (st.exec_block->direction_bits[AXIS_5] & (1<<DIRECTION_BIT(AXIS_5))) { sys_position[AXIS_5]--; }
-      else { sys_position[AXIS_5]++; }
+      #ifdef ENABLE_BACKLASH_COMPENSATION
+        if (!st.exec_block->is_backlash) {
+      #endif
+          if (st.exec_block->direction_bits[AXIS_5] & (1<<DIRECTION_BIT(AXIS_5))) { sys_position[AXIS_5]--; }
+          else { sys_position[AXIS_5]++; }
+      #ifdef ENABLE_BACKLASH_COMPENSATION
+      }
+      #endif
     }
   #endif // N_AXIS > 4
   #if N_AXIS > 5
@@ -573,8 +606,14 @@ ISR(TIMER1_COMPA_vect)
     if (st.counter_6 > st.exec_block->step_event_count) {
       st.step_outbits[AXIS_6] |= (1<<STEP_BIT(AXIS_6));
       st.counter_6 -= st.exec_block->step_event_count;
-      if (st.exec_block->direction_bits[AXIS_6] & (1<<DIRECTION_BIT(AXIS_6))) { sys_position[AXIS_6]--; }
-      else { sys_position[AXIS_6]++; }
+      #ifdef ENABLE_BACKLASH_COMPENSATION
+        if (!st.exec_block->is_backlash) {
+      #endif
+          if (st.exec_block->direction_bits[AXIS_6] & (1<<DIRECTION_BIT(AXIS_6))) { sys_position[AXIS_6]--; }
+          else { sys_position[AXIS_6]++; }
+      #ifdef ENABLE_BACKLASH_COMPENSATION
+        }
+      #endif
     }
   #endif // N_AXIS > 5
 
@@ -886,6 +925,10 @@ void st_prep_buffer()
           // If the original data is divided, we can lose a step from integer roundoff.
           for (idx=0; idx<N_AXIS; idx++) { st_prep_block->steps[idx] = pl_block->steps[idx] << MAX_AMASS_LEVEL; }
           st_prep_block->step_event_count = pl_block->step_event_count << MAX_AMASS_LEVEL;
+        #endif
+
+        #ifdef ENABLE_BACKLASH_COMPENSATION
+          st_prep_block->is_backlash = (pl_block->condition & PL_COND_FLAG_BACKLASH) ? 1 : 0;
         #endif
 
         // Initialize segment buffer data for generating the segments.

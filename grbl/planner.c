@@ -201,6 +201,9 @@ void plan_reset()
 {
   memset(&pl, 0, sizeof(planner_t)); // Clear planner struct
   plan_reset_buffer();
+  #ifdef ENABLE_BACKLASH_COMPENSATION
+    mc_backlash_reset();
+  #endif
 }
 
 
@@ -252,6 +255,12 @@ uint8_t plan_check_full_buffer()
 {
   if (block_buffer_tail == next_buffer_head) { return(true); }
   return(false);
+}
+
+
+int32_t plan_get_axis_position_steps(uint8_t idx)
+{
+  return pl.position[idx];
 }
 
 
@@ -499,6 +508,9 @@ void plan_sync_position()
       pl.position[idx] = sys_position[idx];
     #endif
   }
+  #ifdef ENABLE_BACKLASH_COMPENSATION
+    mc_backlash_reset();
+  #endif
 }
 
 

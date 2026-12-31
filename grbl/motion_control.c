@@ -22,6 +22,21 @@
 
 #include "grbl.h"
 
+#ifdef ENABLE_BACKLASH_COMPENSATION
+  // Backlash direction
+  static int8_t backlash_dir[N_AXIS] = {0}; // 0 = indéterminé, +1 = positif, -1 = négatif
+  // Cumul des pas de rattrapage déjà injectés dans le planner (en pas moteur)
+  static int32_t backlash_offset_steps[N_AXIS] = {0};
+
+  void mc_backlash_reset()
+  {
+    for (uint8_t idx = 0; idx < N_AXIS; idx++) {
+      backlash_dir[idx] = 0;
+      backlash_offset_steps[idx] = 0;
+    }
+  }
+#endif
+
 
 // Execute linear motion in absolute millimeter coordinates. Feed rate given in millimeters/second
 // unless invert_feed_rate is true. Then the feed_rate means that the motion should be completed in
@@ -55,6 +70,64 @@ void mc_line(float *target, plan_line_data_t *pl_data)
   // indicates to Grbl what is a backlash compensation motion, so that Grbl executes the move but
   // doesn't update the machine position values. Since the position values used by the g-code
   // parser and planner are separate from the system machine positions, this is doable.
+  #ifdef ENABLE_BACKLASH_COMPENSATION
+    // Implementation du backlash
+    float compensated_target[N_AXIS];
+    for (uint8_t idx = 0; idx < N_AXIS; idx++) {
+      compensated_target[idx] = target[idx];
+    }
+    // Ne pas compenser pendant le homing ou si le bloc est déjà une compensation
+    if (!(pl_data->condition & (PL_COND_FLAG_SYSTEM_MOTION | PL_COND_FLAG_BACKLASH))) {
+      float backlash_target[N_AXIS];
+      bool need_backlash = false;
+      int32_t target_steps[N_AXIS];
+      int32_t current_logical_steps[N_AXIS];
+
+      for (uint8_t idx = 0; idx < N_AXIS; idx++) {
+        // Position cible en pas logiques
+        target_steps[idx] = lround(target[idx] * settings.steps_per_mm[idx]);
+        // Position actuelle du planner ramenée en pas logiques (sans le backlash cumulé)
+        current_logical_steps[idx] = plan_get_axis_position_steps(idx) - backlash_offset_steps[idx];
+
+        // Position de départ du bloc de backlash = position logique actuelle
+        ////backlash_target[idx] = current_logical_steps[idx] / settings.steps_per_mm[idx];
+        backlash_target[idx] = plan_get_axis_position_steps(idx) / settings.steps_per_mm[idx];
+        
+        int32_t delta_steps = target_steps[idx] - current_logical_steps[idx];
+        if (delta_steps != 0 && settings.backlash[idx] > 0.0) {
+          int8_t new_dir = (delta_steps > 0) ? 1 : -1;
+          // Inversion détectée (ou premier mouvement si tu veux le prendre en compte)
+          if (backlash_dir[idx] != 0 && new_dir != backlash_dir[idx]) {
+            int32_t bl_steps = lround(settings.backlash[idx] * settings.steps_per_mm[idx]);
+            if (bl_steps > 0) {
+              backlash_offset_steps[idx] += new_dir * bl_steps;
+              backlash_target[idx] += new_dir * (bl_steps / settings.steps_per_mm[idx]);
+              need_backlash = true;
+            }
+          }
+          backlash_dir[idx] = new_dir;
+        }
+        // On décale la cible finale du mouvement réel de l'offset cumulé dans la copie locale
+        compensated_target[idx] += backlash_offset_steps[idx] / settings.steps_per_mm[idx];
+      }
+
+      if (need_backlash) {
+        plan_line_data_t bl_data = *pl_data;
+        bl_data.condition |= PL_COND_FLAG_BACKLASH;
+        if (bl_data.condition & PL_COND_FLAG_INVERSE_TIME) {
+          bl_data.condition &= ~PL_COND_FLAG_INVERSE_TIME;
+          // Utilise une vitesse linéaire en vitesse rapide
+          bl_data.condition |= PL_COND_FLAG_RAPID_MOTION;
+        }
+        // Couper le laser pendant le rattrapage pour ne pas brûler le point d'inversion
+        if (bit_istrue(settings.flags, BITFLAG_LASER_MODE)) {
+          bl_data.spindle_speed = 0.0;
+        }
+        // bl_data.spindle_speed = 0;
+        mc_line(backlash_target, &bl_data);
+      }
+    }
+  #endif // ENABLE_BACKLASH_COMPENSATION
 
   // If the buffer is full: good! That means we are well ahead of the robot.
   // Remain in this loop until there is room in the buffer.
@@ -66,7 +139,11 @@ void mc_line(float *target, plan_line_data_t *pl_data)
   } while (1);
 
   // Plan and queue motion into planner buffer
-  if (plan_buffer_line(target, pl_data) == PLAN_EMPTY_BLOCK) {
+  #ifdef ENABLE_BACKLASH_COMPENSATION
+    if (plan_buffer_line(compensated_target, pl_data) == PLAN_EMPTY_BLOCK) {
+  #else
+    if (plan_buffer_line(target, pl_data) == PLAN_EMPTY_BLOCK) {
+  #endif
     if (bit_istrue(settings.flags,BITFLAG_LASER_MODE)) {
       // Correctly set spindle state, if there is a coincident position passed. Forces a buffer
       // sync while in M3 laser mode only.
@@ -74,7 +151,11 @@ void mc_line(float *target, plan_line_data_t *pl_data)
         spindle_sync(PL_COND_FLAG_SPINDLE_CW, pl_data->spindle_speed);
       }
     }
-  }
+  #ifdef ENABLE_BACKLASH_COMPENSATION
+    }
+  #else
+    }
+  #endif
 }
 
 

@@ -257,7 +257,7 @@ uint8_t settings_store_global_setting(uint8_t parameter, float value) {
           case 2: settings.acceleration[parameter] = value*60*60; break; // Convert to mm/min^2 for grbl internal use.
           case 3: settings.max_travel[parameter] = -value; break;  // Store as negative for grbl internal use.
           #ifdef ENABLE_BACKLASH_COMPENSATION
-            case 4: settings.backlash[parameter] = value;
+            case 4: settings.backlash[parameter] = value; break;
           #endif
         }
         break; // Exit while-loop after setting has been configured and proceed to the EEPROM write call.
