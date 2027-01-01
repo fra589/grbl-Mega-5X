@@ -528,13 +528,16 @@ void report_build_info(char *line)
   printPgmString(PSTR("[OPT:")); // Generate compile-time build option list
   //--------------------------------------------------------------------
   // ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789*$# => Option letter
-  // ! !!! !!!  !!! !!! ! !!  !!         !!! => ! = Used
+  // !!!!! !!!  !!! !!! ! !!  !!         !!! => ! = Used
   //--------------------------------------------------------------------
   
   serial_write('V'); // Variable spindle, standard.
   serial_write('N'); // Line number reporting, standard.
   serial_write('M'); // M7 mist coolant, standard.
   serial_write('G'); // Safety door support, standard.
+  #ifdef ENABLE_BACKLASH_COMPENSATION
+    serial_write('B');
+  #endif
   #ifdef COREXY
     serial_write('C');
   #endif
