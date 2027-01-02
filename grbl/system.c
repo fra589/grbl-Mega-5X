@@ -274,6 +274,7 @@ uint8_t system_execute_line(char *line)
               do {
                 line[char_counter-helper_var] = line[char_counter];
               } while (line[char_counter++] != 0);
+              if ((char_counter - helper_var) > EEPROM_LINE_SIZE) { return(STATUS_LINE_LENGTH_EXCEEDED); }
               settings_store_build_info(line);
           #endif
           }

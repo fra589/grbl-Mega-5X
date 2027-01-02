@@ -23,8 +23,8 @@
 #define grbl_h
 
 // Grbl versioning system
-#define GRBL_VERSION "1.3b"
-#define GRBL_VERSION_BUILD "20261231"
+#define GRBL_VERSION "1.3c"
+#define GRBL_VERSION_BUILD "20270102"
 
 // Define standard libraries used by Grbl.
 #include <avr/io.h>
@@ -54,7 +54,6 @@
 #include "gcode.h"
 #include "limits.h"
 #include "motion_control.h"
-#include "planner.h"
 #include "print.h"
 #include "probe.h"
 #include "protocol.h"
